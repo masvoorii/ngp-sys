@@ -314,7 +314,7 @@
     let isEditingPrices = false;
     let lastCustomerCheckData = null;
 
-    const PRICE_STORAGE_KEY = 'ngp_price_config_v3';
+    const PRICE_STORAGE_KEY = 'ngp_price_config_v4';
     const DEFAULT_PRICE_CONFIG = {
       basePrice: 15000,
       full500: 150000,
@@ -331,7 +331,17 @@
         { qty: 9, price: 115000, note: '"Nambah 5rb lagi langsung Gratis 1 Game (jadi 10 game), Kak!"' },
         { qty: 10, price: 120000, note: 'Best Seller — Beli 8 Gratis 2 (Harga 8 game normal = 120rb)' },
         { qty: 11, price: 135000, note: 'Hitungan Paket 10 game (120rb) + 1 game (15rb)' },
-        { qty: 12, price: 145000, note: 'Paket 12 Game: Hemat Rp35.000' }
+        { qty: 12, price: 145000, note: '"12 game 145rb, nambah 5rb aja langsung Paket Full 500GB (150rb)!"' },
+        { qty: 13, price: 160000, note: 'Hitungan Paket 12 game (145rb) + 1 game (15rb)' },
+        { qty: 14, price: 170000, note: '"Nanggung Kak 14 game 170rb, nambah 5rb aja udah dapet 15 Game!"' },
+        { qty: 15, price: 175000, note: 'Paket Koleksi 15 Game: Hemat Rp50.000' },
+        { qty: 16, price: 190000, note: 'Hitungan Paket 15 game (175rb) + 1 game (15rb)' },
+        { qty: 17, price: 200000, note: '"Nanggung Kak 17 game 200rb, nambah 10rb aja udah dapet 18 Game!"' },
+        { qty: 18, price: 210000, note: 'Paket 18 Game: Hemat Rp60.000' },
+        { qty: 19, price: 225000, note: '"Nambah 5rb lagi langsung dapat 20 Game (230rb), Kak!"' },
+        { qty: 20, price: 230000, note: 'Paket Sultan 20 Game: Hemat Rp70.000 (Atau +20rb langsung Full 1TB!)' },
+        { qty: 22, price: 245000, note: '"22 game 245rb, nambah 5rb aja langsung Paket Full 1TB (250rb)!"' },
+        { qty: 25, price: 270000, note: 'Paket 25 Game: Hemat Rp105.000 (Untuk HDD 1TB+ / Eksternal)' }
       ]
     };
 
@@ -1595,22 +1605,24 @@
         3: 'Paket Hemat',
         5: 'Paket Puas',
         8: 'Paket Mabar',
-        10: 'Best Seller (Beli 8 Gratis 2)',
-        12: 'Paket 12 Game'
+        10: 'Best Seller - Beli 8 Gratis 2',
+        15: 'Paket Koleksi',
+        20: 'Paket Sultan'
       };
       const promoLines = cfg.tiers
-        .filter(t => [3, 5, 8, 10, 12].includes(t.qty))
-        .map(t => `• ${t.qty} Game (${labelMap[t.qty] || 'Promo'}): ${formatRupiah(t.price)}`)
+        .filter(t => [3, 5, 8, 10, 15, 20].includes(t.qty))
+        .map(t => `• ${t.qty} Game (${labelMap[t.qty] || 'Promo'}) : *${formatRupiah(t.price)}*`)
         .join('\n');
       const msg =
-        `*DAFTAR HARGA ISI GAME PS4 HEN*\n` +
-        `*Nathan Game Palembang*\n\n` +
-        `Satuan: ${formatRupiah(cfg.basePrice)} / game\n\n` +
-        `*Paket Promo:*\n${promoLines}\n\n` +
-        `*Paket Isi Full Hardisk:*\n` +
-        `• Full 500GB (±400GB usable): ${formatRupiah(cfg.full500)}\n` +
-        `• Full 1TB (±860GB usable): ${formatRupiah(cfg.full1tb)}\n\n` +
-        `Bisa request game bebas sesuai katalog ya!`;
+        `Halo Kak! Berikut daftar harga isi game PS4 HEN di *Nathan Game Palembang* ya 🎮\n\n` +
+        `*Harga Satuan:*\n` +
+        `• 1 Game : *${formatRupiah(cfg.basePrice)}*\n\n` +
+        `*Paket Promo (Lebih Hemat):*\n${promoLines}\n\n` +
+        `*Paket Isi Full Hardisk (Bebas Pilih Game):*\n` +
+        `• Full 500GB : *${formatRupiah(cfg.full500)}* (muat sekitar 8–12 game)\n` +
+        `• Full 1TB : *${formatRupiah(cfg.full1tb)}* (muat sekitar 16–24 game)\n\n` +
+        `Mau isi game apa aja, Kak? Boleh langsung kirim list-nya atau pilih dulu dari katalog kami di:\n` +
+        `https://masvoorii.github.io 🙏`;
       copyTextWithFeedback(msg, btnEl);
     }
 
@@ -1779,25 +1791,35 @@
         .map(e => `✅ ${e.matched.nama} (${e.matched.ukuran || '-'})`);
       const missingLines = evaluated
         .filter(e => !e.matched)
-        .map(e => `⏳ ${e.searchTerm} (perlu download dulu)`);
+        .map(e => `⏳ ${e.searchTerm}`);
 
       const lines = [
-        `*HASIL CEK LIST GAME PS4 HEN*`,
-        `*Nathan Game Palembang*`,
+        `Halo Kak, list game-nya sudah kami cek ya! Ini rinciannya:`,
         ``
       ];
       if (readyLines.length > 0) {
-        lines.push(`*Game Ready (${foundCount}):*`, ...readyLines, ``);
+        lines.push(`*Sudah Ready di Toko (${foundCount} Game):*`, ...readyLines, ``);
       }
       if (missingLines.length > 0) {
-        lines.push(`*Belum Ready (${missingCount}):*`, ...missingLines, ``);
+        lines.push(`*Perlu Kami Download Dulu (${missingCount} Game):*`, ...missingLines, ``);
       }
-      lines.push(
-        `Estimasi Ukuran Ready: *${totalFoundGB.toFixed(1)} GB*`,
-        `Total Order (${evaluated.length} Game): *${formatRupiah(priceInfo.promo)}*`
-      );
-      if (priceInfo.recommendation) {
-        lines.push(`💡 ${priceInfo.recommendation}`);
+      if (foundCount > 0) {
+        lines.push(`Perkiraan ukuran game yang ready: *${totalFoundGB.toFixed(1)} GB*`);
+      }
+      lines.push(`Total biaya untuk *${evaluated.length} Game*: *${formatRupiah(priceInfo.promo)}*`);
+
+      if (priceInfo.note && priceInfo.note.startsWith('"')) {
+        const cleanTip = priceInfo.note.replace(/^"+|"+$/g, '');
+        lines.push(`💡 Info hemat Kak: ${cleanTip}`);
+      } else if (priceInfo.recommendation) {
+        lines.push(`💡 Info hemat Kak: ${priceInfo.recommendation}`);
+      }
+
+      lines.push(``);
+      if (missingCount === 0) {
+        lines.push(`Semua game-nya sudah ready ya Kak. Kalau sudah cocok, kabari biar langsung kami proses 🙏`);
+      } else {
+        lines.push(`Untuk game yang belum ready bisa kami downloadkan dulu ya Kak. Kalau sudah cocok, kabari biar langsung kami proses 🙏`);
       }
 
       copyTextWithFeedback(lines.join('\n'), btnEl);
