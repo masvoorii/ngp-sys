@@ -73,6 +73,100 @@
       </div>
     </div>
 
+    <!-- Quick-Tools Bar: Contekan Harga & Cek List Customer -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
+      <button type="button" id="btnTogglePricePanel" onclick="toggleToolPanel('pricePanel')"
+        class="flex items-center justify-between bg-slate-800/90 hover:bg-slate-800 border border-amber-500/30 hover:border-amber-400/60 px-4 py-3 rounded-xl text-left transition">
+        <div>
+          <p class="text-sm font-semibold text-amber-300">💰 Contekan Harga & Paket PS4 HEN</p>
+          <p class="text-[11px] text-slate-400">Base Rp 15rb/game, promo qty & paket full 500GB / 1TB</p>
+        </div>
+        <span id="chevPricePanel" class="text-slate-400 text-xs transition-transform">▼</span>
+      </button>
+
+      <button type="button" id="btnToggleCheckerPanel" onclick="toggleToolPanel('checkerPanel')"
+        class="flex items-center justify-between bg-slate-800/90 hover:bg-slate-800 border border-cyan-500/30 hover:border-cyan-400/60 px-4 py-3 rounded-xl text-left transition">
+        <div>
+          <p class="text-sm font-semibold text-cyan-300">📋 Cek List Game Customer</p>
+          <p class="text-[11px] text-slate-400">Cek stok katalog + shortcut DLPS, SuperPSX & ps4id.cloud</p>
+        </div>
+        <span id="chevCheckerPanel" class="text-slate-400 text-xs transition-transform">▼</span>
+      </button>
+    </div>
+
+    <!-- Panel 1: Contekan Harga & Paket PS4 HEN -->
+    <div id="pricePanel" class="hidden bg-slate-800 p-5 rounded-xl shadow-lg mb-6 border border-amber-500/30">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-3 border-b border-slate-700">
+        <div>
+          <h2 class="text-base font-bold text-amber-300">💰 Contekan Harga & Paket PS4 HEN</h2>
+          <p class="text-xs text-slate-400">Base price satuan Rp <span id="basePriceLabel">15.000</span> / game (bisa diedit & tersimpan di browser)</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="copyPriceListWA(this)"
+            class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            📋 Copy Daftar Harga WA
+          </button>
+          <button type="button" id="btnEditPrices" onclick="toggleEditPrices()"
+            class="bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            ✏️ Edit Harga
+          </button>
+          <button type="button" id="btnResetPrices" onclick="resetPriceDefaults()"
+            class="hidden bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-3 py-1.5 rounded-lg transition">
+            ↺ Reset Default
+          </button>
+        </div>
+      </div>
+
+      <!-- Paket Full HDD PS4 HEN -->
+      <div id="packageCardsContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4"></div>
+
+      <!-- Quick Kalkulator Jumlah Game -->
+      <div class="bg-slate-900/80 border border-slate-700 rounded-xl p-3.5 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <label for="calcGameCount" class="text-xs font-semibold text-slate-200 whitespace-nowrap">🧮 Hitung Cepat:</label>
+          <input type="number" id="calcGameCount" min="1" max="50" value="5" oninput="updatePriceCalculator()"
+            class="w-20 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-center font-semibold text-amber-300 focus:outline-none focus:border-amber-500">
+          <span class="text-xs text-slate-400">Game</span>
+        </div>
+        <div id="calcPriceResult" class="text-xs text-slate-200 flex flex-wrap items-center gap-x-3 gap-y-1"></div>
+      </div>
+
+      <!-- Tabel Contekan Harga Promo -->
+      <div id="priceTableContainer"></div>
+    </div>
+
+    <!-- Panel 2: Cek List Game Customer -->
+    <div id="checkerPanel" class="hidden bg-slate-800 p-5 rounded-xl shadow-lg mb-6 border border-cyan-500/30">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-3">
+        <div>
+          <h2 class="text-base font-bold text-cyan-300">📋 Cek List Game dari Customer</h2>
+          <p class="text-xs text-slate-400">Paste list game dari WhatsApp customer (1 game per baris atau dipisah koma).</p>
+        </div>
+      </div>
+
+      <textarea id="customerListInput" rows="5"
+        placeholder="Contoh:&#10;1. GTA 5&#10;2. God of War Ragnarok&#10;3. Tekken 8&#10;4. Resident Evil 4"
+        class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-cyan-500 mb-3"></textarea>
+
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button type="button" onclick="checkCustomerList()"
+          class="bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+          🔍 Cek Ketersediaan
+        </button>
+        <button type="button" id="btnCopyCheckerWA" onclick="copyCustomerSummaryWA(this)" disabled
+          class="hidden bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+          📋 Copy Ringkasan WA
+        </button>
+        <button type="button" onclick="clearCustomerList()"
+          class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-medium px-3.5 py-2 rounded-lg transition">
+          Bersihkan
+        </button>
+      </div>
+
+      <div id="customerCheckSummary" class="hidden mb-3"></div>
+      <div id="customerCheckResults" class="space-y-2"></div>
+    </div>
+
     <!-- Form Tambah / Edit Game -->
     <div id="formCard" class="bg-slate-800 p-6 rounded-xl shadow-lg mb-8 border border-slate-700 transition">
       <div class="flex justify-between items-center mb-4">
@@ -217,11 +311,37 @@
     let savedGamesList = [];
     let availablePlatforms = [];
     let isSubmitting = false;
+    let isEditingPrices = false;
+    let lastCustomerCheckData = null;
+
+    const PRICE_STORAGE_KEY = 'ngp_price_config_v1';
+    const DEFAULT_PRICE_CONFIG = {
+      basePrice: 15000,
+      full500: 110000,
+      full1tb: 185000,
+      tiers: [
+        { qty: 1, price: 15000 },
+        { qty: 2, price: 25000 },
+        { qty: 3, price: 35000 },
+        { qty: 4, price: 45000 },
+        { qty: 5, price: 55000 },
+        { qty: 6, price: 65000 },
+        { qty: 7, price: 75000 },
+        { qty: 8, price: 85000 },
+        { qty: 9, price: 95000 },
+        { qty: 10, price: 100000 },
+        { qty: 12, price: 115000 },
+        { qty: 15, price: 140000 }
+      ]
+    };
 
     const GAME_ALIASES = {
       'gta': 'grand theft auto',
+      'gta5': 'grand theft auto 5',
       'gta 5': 'grand theft auto v',
+      'gta4': 'grand theft auto 4',
       'gta 4': 'grand theft auto iv',
+      'gta3': 'grand theft auto 3',
       'gta 3': 'grand theft auto iii',
       'gta sa': 'grand theft auto san andreas',
       'pes': 'pro evolution soccer efootball',
@@ -234,16 +354,270 @@
       're8': 'resident evil village',
       'gow': 'god of war',
       'rdr': 'red dead redemption',
+      'rdr 2': 'red dead redemption 2',
       'rdr2': 'red dead redemption 2',
       'dmc': 'devil may cry',
       'mk': 'mortal kombat',
+      'mk11': 'mortal kombat 11',
+      'mk 11': 'mortal kombat 11',
       'ctr': 'crash team racing',
       'nfs': 'need for speed',
       'cod': 'call of duty',
       'ac': 'assassin',
       'ff': 'final fantasy',
-      'dbz': 'dragon ball'
+      'dbz': 'dragon ball',
+      'tlou': 'the last of us',
+      'tlou 2': 'the last of us part 2',
+      'tlou2': 'the last of us part 2',
+      'gt7': 'gran turismo 7',
+      'gt 7': 'gran turismo 7',
+      'spiderman': 'spider man',
+      'bo6': 'black ops 6',
+      'sw4': 'samurai warriors 4',
+      'oppw4': 'one piece pirate warriors 4',
+      'fc25': 'ea sports fc 25',
+      'fc26': 'ea sports fc 26',
+      'fc27': 'ea sports fc 27',
+      'ufc4': 'ufc 4',
+      'ufc5': 'ufc 5'
     };
+
+    function cloneDefaultPriceConfig() {
+      return {
+        basePrice: DEFAULT_PRICE_CONFIG.basePrice,
+        full500: DEFAULT_PRICE_CONFIG.full500,
+        full1tb: DEFAULT_PRICE_CONFIG.full1tb,
+        tiers: DEFAULT_PRICE_CONFIG.tiers.map(t => ({ qty: t.qty, price: t.price }))
+      };
+    }
+
+    function formatRupiah(num) {
+      const val = Math.round(Number(num) || 0);
+      return 'Rp ' + val.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
+    function loadPriceConfig() {
+      const def = cloneDefaultPriceConfig();
+      try {
+        const raw = localStorage.getItem(PRICE_STORAGE_KEY);
+        if (!raw) return def;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') return def;
+        const tierMap = new Map();
+        def.tiers.forEach(t => tierMap.set(t.qty, t.price));
+        if (Array.isArray(parsed.tiers)) {
+          parsed.tiers.forEach(t => {
+            const q = Number(t?.qty);
+            const p = Number(t?.price);
+            if (q > 0 && p >= 0) tierMap.set(q, p);
+          });
+        }
+        return {
+          basePrice: Number(parsed.basePrice) > 0 ? Number(parsed.basePrice) : def.basePrice,
+          full500: Number(parsed.full500) > 0 ? Number(parsed.full500) : def.full500,
+          full1tb: Number(parsed.full1tb) > 0 ? Number(parsed.full1tb) : def.full1tb,
+          tiers: Array.from(tierMap.entries()).map(([qty, price]) => ({ qty, price })).sort((a, b) => a.qty - b.qty)
+        };
+      } catch (e) {
+        return def;
+      }
+    }
+
+    function savePriceConfig(cfg) {
+      try {
+        localStorage.setItem(PRICE_STORAGE_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+    }
+
+    function calculatePromoPrice(qty, cfg) {
+      const config = cfg || cloneDefaultPriceConfig();
+      const count = Math.max(0, Math.floor(Number(qty) || 0));
+      if (count === 0) {
+        return { qty: 0, normal: 0, promo: 0, savings: 0, perGame: 0, recommendation: '' };
+      }
+
+      const tiers = [...(config.tiers || [])].sort((a, b) => a.qty - b.qty);
+      const normal = count * config.basePrice;
+      let promo = normal;
+
+      if (tiers.length > 0) {
+        const exact = tiers.find(t => t.qty === count);
+        if (exact) {
+          promo = exact.price;
+        } else if (count < tiers[0].qty) {
+          promo = count * config.basePrice;
+        } else if (count > tiers[tiers.length - 1].qty) {
+          const top = tiers[tiers.length - 1];
+          const stepRate = Math.round(top.price / top.qty);
+          const rawPromo = top.price + (count - top.qty) * stepRate;
+          promo = Math.min(normal, Math.round(rawPromo / 1000) * 1000);
+        } else {
+          for (let i = 0; i < tiers.length - 1; i++) {
+            const lower = tiers[i];
+            const upper = tiers[i + 1];
+            if (count > lower.qty && count < upper.qty) {
+              const step = Math.round((upper.price - lower.price) / (upper.qty - lower.qty));
+              const rawPromo = lower.price + (count - lower.qty) * step;
+              promo = Math.min(normal, Math.round(rawPromo / 1000) * 1000);
+              break;
+            }
+          }
+        }
+      }
+
+      const savings = Math.max(0, normal - promo);
+      const perGame = Math.round(promo / count);
+      let recommendation = '';
+      if (promo >= config.full1tb) {
+        recommendation = `Lebih hemat ambil Paket Full 1TB (${formatRupiah(config.full1tb)})!`;
+      } else if (promo >= config.full500) {
+        recommendation = `Hampir/setara Paket Full 500GB (${formatRupiah(config.full500)})!`;
+      }
+
+      return { qty: count, normal, promo, savings, perGame, recommendation };
+    }
+
+    function normalizeGameTitle(str) {
+      let s = String(str ?? '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+      while (/(\d)o(\d)/.test(s)) {
+        s = s.replace(/(\d)o(\d)/g, '$10$2');
+      }
+      s = s.replace(/['’".,:;!?()\[\]{}\/\\\-_+&™®]/g, ' ');
+      const romanMap = {
+        ii: '2',
+        iii: '3',
+        iv: '4',
+        v: '5',
+        vi: '6',
+        vii: '7',
+        viii: '8',
+        ix: '9',
+        x: '10'
+      };
+      s = s.replace(/\b(ii|iii|iv|v|vi|vii|viii|ix|x)\b/g, m => romanMap[m] || m);
+      return s.replace(/\s+/g, ' ').trim();
+    }
+
+    function expandAliasQuery(normStr) {
+      let out = normStr;
+      const keys = Object.keys(GAME_ALIASES)
+        .filter(k => k !== 'pes' && k !== 'efootball')
+        .sort((a, b) => b.length - a.length);
+      for (const k of keys) {
+        const escapedKey = k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`\\b${escapedKey}\\b`, 'g');
+        out = out.replace(re, GAME_ALIASES[k]);
+      }
+      return normalizeGameTitle(out);
+    }
+
+    function parseCustomerList(rawText) {
+      const text = String(rawText ?? '').trim();
+      if (!text) return [];
+
+      let rawLines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (rawLines.length === 1 && rawLines[0].includes(',')) {
+        rawLines = rawLines[0].split(',').map(l => l.trim()).filter(Boolean);
+      }
+
+      const items = [];
+      const seen = new Set();
+
+      for (const line of rawLines) {
+        const cleaned = line
+          .replace(/^\s*(?:\d+\s*[.)\-:]?|[-*•➤►✓✔☑]+)\s*/, '')
+          .trim();
+        if (!cleaned) continue;
+        if (cleaned.endsWith(':') && cleaned.length <= 25 && !/\d/.test(cleaned)) continue;
+
+        let searchTerm = cleaned
+          .replace(/\((?:ps[1-5]|hen|pkg|digital|full\s*dlc)\)/gi, ' ')
+          .replace(/\[(?:ps[1-5]|hen|pkg|digital|full\s*dlc)\]/gi, ' ')
+          .replace(/(?:\s*[-–]\s*|\s+)\d+(?:[.,]\d+)?\s*(?:gb|mb)\b/gi, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        const withoutPs4 = searchTerm.replace(/\bps4\b/gi, ' ').replace(/\s+/g, ' ').trim();
+        if (withoutPs4) searchTerm = withoutPs4;
+
+        if (!searchTerm) continue;
+        const dedupKey = searchTerm.toLowerCase();
+        if (seen.has(dedupKey)) continue;
+        seen.add(dedupKey);
+
+        items.push({ raw: cleaned, searchTerm });
+      }
+
+      return items;
+    }
+
+    function matchCustomerGame(searchTerm, gamesList) {
+      const list = Array.isArray(gamesList) ? gamesList : [];
+      const normRaw = normalizeGameTitle(searchTerm);
+      if (!normRaw) return { matched: null, allMatches: [] };
+
+      const expandedQuery = expandAliasQuery(normRaw);
+      const stopWords = new Set(['the', 'of', 'part', 'edition', 'ultimate', 'remastered', 'remake', 'definitive', 'complete', 'ps4', 'hen', 'game']);
+      const allQueryTokens = expandedQuery.split(' ').filter(Boolean);
+      const filteredQueryTokens = allQueryTokens.filter(t => /^\d+$/.test(t) || !stopWords.has(t));
+      const queryTokens = filteredQueryTokens.length > 0 ? filteredQueryTokens : allQueryTokens;
+
+      const queryNumbers = queryTokens.filter(t => /^\d+$/.test(t));
+      const queryWords = queryTokens.filter(t => !/^\d+$/.test(t));
+
+      const scored = [];
+      for (const game of list) {
+        const normTitle = normalizeGameTitle(game?.nama);
+        if (!normTitle) continue;
+        const titleTokens = normTitle.split(' ').filter(Boolean);
+        const titleNumbers = titleTokens.filter(t => /^\d+$/.test(t));
+        const titleSigTokens = titleTokens.filter(t => /^\d+$/.test(t) || !stopWords.has(t));
+
+        const numbersMatch = queryNumbers.every(qn => titleNumbers.includes(qn));
+        if (!numbersMatch) continue;
+
+        const wordsMatch = queryWords.every(qw => {
+          if (qw === 'pes' || qw === 'efootball') {
+            return titleTokens.includes('pes') || titleTokens.includes('efootball') ||
+              (titleTokens.includes('pro') && titleTokens.includes('evolution') && titleTokens.includes('soccer'));
+          }
+          return titleTokens.some(tw =>
+            tw === qw ||
+            (qw.length >= 4 && tw.startsWith(qw)) ||
+            (tw.length >= 4 && qw.startsWith(tw))
+          );
+        });
+        if (!wordsMatch) continue;
+
+        let score = 500;
+        if (normTitle === normRaw || normTitle === expandedQuery) {
+          score = 1000;
+        } else {
+          const extraTokens = Math.max(0, titleSigTokens.length - queryTokens.length);
+          const extraNumPenalty = titleNumbers.length > queryNumbers.length ? 50 : 0;
+          score = 500 - extraTokens * 20 - extraNumPenalty;
+        }
+        scored.push({ game, score });
+      }
+
+      scored.sort((a, b) => b.score - a.score);
+      return {
+        matched: scored.length > 0 ? scored[0].game : null,
+        allMatches: scored.map(s => s.game)
+      };
+    }
+
+    function buildGameSearchLinks(title) {
+      const q = encodeURIComponent(String(title ?? '').trim());
+      return {
+        dlps: `https://dlpsgame.com/?s=${q}`,
+        superpsx: `https://superpsx.com/?s=${q}`,
+        ps4id: `https://ps4id.cloud/?s=${q}`
+      };
+    }
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -420,6 +794,7 @@
       document.getElementById('adminMain').classList.remove('hidden');
       loadData();
     }
+    renderPricePanel();
 
     async function unlockAdmin(e) {
       e.preventDefault();
@@ -735,6 +1110,9 @@
 
         renderPlatforms();
         renderTable();
+        if (document.getElementById('customerListInput')?.value.trim()) {
+          checkCustomerList();
+        }
       } catch (err) {
         tbody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-red-400">Gagal memuat data. Cek URL Apps Script.</td></tr>';
       }
@@ -979,6 +1357,437 @@
       } catch (err) {
         alert('Gagal terhubung ke server saat menghapus game.');
       }
+    }
+
+    function toggleToolPanel(panelId) {
+      const panel = document.getElementById(panelId);
+      if (!panel) return;
+      const isHidden = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden');
+
+      const chevId = panelId === 'pricePanel' ? 'chevPricePanel' : 'chevCheckerPanel';
+      const chev = document.getElementById(chevId);
+      if (chev) {
+        chev.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+      }
+
+      if (panelId === 'pricePanel' && isHidden) {
+        renderPricePanel();
+      }
+    }
+
+    function renderPricePanel() {
+      const cfg = loadPriceConfig();
+      const baseLabel = document.getElementById('basePriceLabel');
+      if (baseLabel) baseLabel.innerText = formatRupiah(cfg.basePrice).replace(/^Rp\s*/, '');
+
+      const btnEdit = document.getElementById('btnEditPrices');
+      const btnReset = document.getElementById('btnResetPrices');
+      if (btnEdit) {
+        btnEdit.innerText = isEditingPrices ? '✕ Batal Edit' : '✏️ Edit Harga';
+      }
+      if (btnReset) {
+        btnReset.classList.toggle('hidden', !isEditingPrices);
+      }
+
+      const pkgContainer = document.getElementById('packageCardsContainer');
+      if (pkgContainer) {
+        if (isEditingPrices) {
+          pkgContainer.innerHTML = `
+            <div class="bg-slate-900/90 border border-amber-500/40 rounded-xl p-3.5">
+              <p class="text-xs font-semibold text-amber-300 mb-2">Base Price Satuan & Paket Full 500GB</p>
+              <div class="space-y-2">
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Harga Dasar / Game (Rp)</label>
+                  <input type="number" id="editBasePrice" value="${cfg.basePrice}" min="1000" step="1000"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-slate-100">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-400 mb-1">Paket Full 500GB PS4 HEN (Rp)</label>
+                  <input type="number" id="editFull500" value="${cfg.full500}" min="1000" step="5000"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-slate-100">
+                </div>
+              </div>
+            </div>
+            <div class="bg-slate-900/90 border border-amber-500/40 rounded-xl p-3.5 flex flex-col justify-between">
+              <div>
+                <p class="text-xs font-semibold text-amber-300 mb-2">Paket Full 1TB PS4 HEN</p>
+                <label class="block text-[11px] text-slate-400 mb-1">Harga Paket Full 1TB (Rp)</label>
+                <input type="number" id="editFull1tb" value="${cfg.full1tb}" min="1000" step="5000"
+                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm text-slate-100">
+              </div>
+              <button type="button" onclick="saveEditedPrices()"
+                class="mt-3 w-full bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold py-2 rounded-lg transition">
+                💾 Simpan Perubahan Harga
+              </button>
+            </div>
+          `;
+        } else {
+          pkgContainer.innerHTML = `
+            <div class="bg-gradient-to-br from-amber-500/15 to-slate-900 border border-amber-500/30 rounded-xl p-4">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold uppercase tracking-wide text-amber-300">Paket Full 500GB PS4 HEN</span>
+                <span class="text-[10px] bg-amber-500/20 text-amber-200 px-2 py-0.5 rounded-full">Best Value</span>
+              </div>
+              <p class="text-2xl font-extrabold text-white mb-1">${formatRupiah(cfg.full500)}</p>
+              <p class="text-[11px] text-slate-300">Usable ±400 GB • Estimasi 8–12 Game • Bebas Request</p>
+            </div>
+            <div class="bg-gradient-to-br from-indigo-500/15 to-slate-900 border border-indigo-500/30 rounded-xl p-4">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold uppercase tracking-wide text-indigo-300">Paket Full 1TB PS4 HEN</span>
+                <span class="text-[10px] bg-indigo-500/20 text-indigo-200 px-2 py-0.5 rounded-full">Paling Puas</span>
+              </div>
+              <p class="text-2xl font-extrabold text-white mb-1">${formatRupiah(cfg.full1tb)}</p>
+              <p class="text-[11px] text-slate-300">Usable ±860 GB • Estimasi 16–24 Game • Bebas Request</p>
+            </div>
+          `;
+        }
+      }
+
+      const tableContainer = document.getElementById('priceTableContainer');
+      if (tableContainer) {
+        const rowsHtml = cfg.tiers.map(t => {
+          const calc = calculatePromoPrice(t.qty, cfg);
+          const promoCell = isEditingPrices
+            ? `<input type="number" data-tier-qty="${t.qty}" value="${t.price}" min="0" step="1000"
+                class="w-28 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-amber-300 font-semibold">`
+            : `<span class="font-bold text-amber-300">${formatRupiah(calc.promo)}</span>`;
+          return `
+            <tr class="hover:bg-slate-700/30">
+              <td class="px-3 py-2 font-semibold text-slate-200">${t.qty} Game</td>
+              <td class="px-3 py-2 text-slate-400 line-through">${formatRupiah(calc.normal)}</td>
+              <td class="px-3 py-2">${promoCell}</td>
+              <td class="px-3 py-2 text-slate-300">${formatRupiah(calc.perGame)}</td>
+              <td class="px-3 py-2">${calc.savings > 0 ? `<span class="text-emerald-400 font-medium">Hemat ${formatRupiah(calc.savings)}</span>` : '<span class="text-slate-500">-</span>'}</td>
+            </tr>
+          `;
+        }).join('');
+
+        tableContainer.innerHTML = `
+          <div class="overflow-x-auto rounded-xl border border-slate-700">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900/70 text-slate-400">
+                <tr>
+                  <th class="px-3 py-2">Jumlah</th>
+                  <th class="px-3 py-2">Normal</th>
+                  <th class="px-3 py-2">Harga Promo</th>
+                  <th class="px-3 py-2">Rata-rata / Game</th>
+                  <th class="px-3 py-2">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-700/70">${rowsHtml}</tbody>
+            </table>
+          </div>
+          ${isEditingPrices ? `
+            <div class="flex justify-end mt-3">
+              <button type="button" onclick="saveEditedPrices()"
+                class="bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-4 py-2 rounded-lg transition">
+                💾 Simpan Perubahan Harga
+              </button>
+            </div>
+          ` : ''}
+        `;
+      }
+
+      updatePriceCalculator();
+    }
+
+    function updatePriceCalculator() {
+      const cfg = loadPriceConfig();
+      const input = document.getElementById('calcGameCount');
+      const resultEl = document.getElementById('calcPriceResult');
+      if (!input || !resultEl) return;
+
+      const qty = Math.max(1, Math.min(100, Math.floor(Number(input.value) || 0)));
+      const calc = calculatePromoPrice(qty, cfg);
+
+      resultEl.innerHTML = `
+        <span>Normal: <s class="text-slate-500">${formatRupiah(calc.normal)}</s></span>
+        <span>Promo: <strong class="text-amber-300 text-sm">${formatRupiah(calc.promo)}</strong></span>
+        <span class="text-slate-400">(${formatRupiah(calc.perGame)}/game)</span>
+        ${calc.savings > 0 ? `<span class="text-emerald-400 font-semibold">Hemat ${formatRupiah(calc.savings)}</span>` : ''}
+        ${calc.recommendation ? `<span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 font-semibold">${escapeHtml(calc.recommendation)}</span>` : ''}
+      `;
+    }
+
+    function toggleEditPrices() {
+      isEditingPrices = !isEditingPrices;
+      renderPricePanel();
+    }
+
+    function saveEditedPrices() {
+      const cfg = loadPriceConfig();
+      const baseVal = Number(document.getElementById('editBasePrice')?.value);
+      const f500Val = Number(document.getElementById('editFull500')?.value);
+      const f1tbVal = Number(document.getElementById('editFull1tb')?.value);
+
+      if (!(baseVal > 0 && f500Val > 0 && f1tbVal > 0)) {
+        return alert('Pastikan base price dan harga paket diisi angka valid (> 0).');
+      }
+
+      const newTiers = cfg.tiers.map(t => {
+        const el = document.querySelector(`[data-tier-qty="${t.qty}"]`);
+        const val = Number(el?.value);
+        return { qty: t.qty, price: val >= 0 ? val : t.price };
+      });
+
+      savePriceConfig({
+        basePrice: baseVal,
+        full500: f500Val,
+        full1tb: f1tbVal,
+        tiers: newTiers
+      });
+      isEditingPrices = false;
+      renderPricePanel();
+    }
+
+    function resetPriceDefaults() {
+      if (!confirm('Reset semua harga promo & paket ke pengaturan default?')) return;
+      savePriceConfig(cloneDefaultPriceConfig());
+      isEditingPrices = false;
+      renderPricePanel();
+    }
+
+    async function copyTextWithFeedback(text, btnEl) {
+      const originalText = btnEl ? btnEl.innerText : '';
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        if (btnEl) {
+          btnEl.innerText = '✓ Tersalin';
+          setTimeout(() => { btnEl.innerText = originalText; }, 1500);
+        }
+      } catch (err) {
+        alert('Gagal menyalin teks ke clipboard.');
+      }
+    }
+
+    function copyPriceListWA(btnEl) {
+      const cfg = loadPriceConfig();
+      const promoLines = cfg.tiers
+        .filter(t => [2, 3, 5, 7, 10, 12, 15].includes(t.qty))
+        .map(t => `• ${t.qty} Game: ${formatRupiah(t.price)}`)
+        .join('\n');
+      const msg =
+        `*DAFTAR HARGA ISI GAME PS4 HEN*\n` +
+        `*Nathan Game Palembang*\n\n` +
+        `Satuan: ${formatRupiah(cfg.basePrice)} / game\n\n` +
+        `*Harga Promo:*\n${promoLines}\n\n` +
+        `*Paket Isi Full Hardisk:*\n` +
+        `• Full 500GB (±400GB usable): ${formatRupiah(cfg.full500)}\n` +
+        `• Full 1TB (±860GB usable): ${formatRupiah(cfg.full1tb)}\n\n` +
+        `Bisa request game bebas sesuai katalog ya!`;
+      copyTextWithFeedback(msg, btnEl);
+    }
+
+    function checkCustomerList() {
+      const rawText = document.getElementById('customerListInput')?.value || '';
+      const items = parseCustomerList(rawText);
+      const summaryDiv = document.getElementById('customerCheckSummary');
+      const resultsDiv = document.getElementById('customerCheckResults');
+      const btnCopyWA = document.getElementById('btnCopyCheckerWA');
+
+      if (items.length === 0) {
+        if (summaryDiv) summaryDiv.classList.add('hidden');
+        if (resultsDiv) resultsDiv.innerHTML = '<p class="text-xs text-amber-400">Masukkan minimal 1 nama game terlebih dahulu.</p>';
+        if (btnCopyWA) {
+          btnCopyWA.classList.add('hidden');
+          btnCopyWA.disabled = true;
+        }
+        lastCustomerCheckData = null;
+        return;
+      }
+
+      const cfg = loadPriceConfig();
+      let foundCount = 0;
+      let missingCount = 0;
+      let totalFoundGB = 0;
+
+      const evaluated = items.map((item, idx) => {
+        const res = matchCustomerGame(item.searchTerm, savedGamesList);
+        if (res.matched) {
+          foundCount += 1;
+          totalFoundGB += parseSizeToGB(res.matched.ukuran);
+        } else {
+          missingCount += 1;
+        }
+        return { ...item, idx, matched: res.matched, allMatches: res.allMatches };
+      });
+
+      const priceInfo = calculatePromoPrice(items.length, cfg);
+      const fitLabel = totalFoundGB <= 400
+        ? 'Muat 500GB'
+        : (totalFoundGB <= 860 ? 'Butuh 1TB' : 'Melebihi 1TB');
+      const fitClass = totalFoundGB <= 400
+        ? 'bg-emerald-500/20 text-emerald-300'
+        : (totalFoundGB <= 860 ? 'bg-amber-500/20 text-amber-300' : 'bg-red-500/20 text-red-300');
+
+      lastCustomerCheckData = {
+        evaluated,
+        foundCount,
+        missingCount,
+        totalFoundGB,
+        priceInfo,
+        fitLabel
+      };
+
+      if (summaryDiv) {
+        summaryDiv.classList.remove('hidden');
+        summaryDiv.innerHTML = `
+          <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-200 font-semibold">Total: ${items.length} Game</span>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 font-semibold">✅ Sudah Ada: ${foundCount}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-red-500/20 text-red-300 font-semibold">❌ Belum Ada: ${missingCount}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-300 font-semibold">💾 Est. ${totalFoundGB.toFixed(1)} GB</span>
+              <span class="px-2.5 py-1 rounded-lg font-semibold ${fitClass}">${fitLabel}</span>
+            </div>
+            <div class="text-right">
+              <span class="text-slate-400">Estimasi Promo (${items.length} game):</span>
+              <strong class="text-amber-300 text-sm ml-1">${formatRupiah(priceInfo.promo)}</strong>
+              ${priceInfo.recommendation ? `<div class="text-[11px] text-indigo-300">${escapeHtml(priceInfo.recommendation)}</div>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      if (resultsDiv) {
+        resultsDiv.innerHTML = evaluated.map(entry => {
+          if (entry.matched) {
+            const g = entry.matched;
+            const extraCount = entry.allMatches.length - 1;
+            const showInputHint = normalizeGameTitle(entry.raw) !== normalizeGameTitle(g.nama);
+            return `
+              <div class="bg-slate-900/70 border border-emerald-500/30 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/20 text-emerald-300">✓ Sudah Ada</span>
+                    <span class="text-sm font-semibold text-slate-100">${escapeHtml(g.nama)}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-500/20 text-blue-300">${escapeHtml(g.platform)}</span>
+                    <span class="text-xs text-slate-300">${escapeHtml(g.ukuran)}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-1 flex flex-wrap gap-2">
+                    <span>${escapeHtml(g.genre || '-')}</span>
+                    ${showInputHint ? `<span>• Input: "${escapeHtml(entry.raw)}"</span>` : ''}
+                    ${extraCount > 0 ? `<span class="text-slate-500">• +${extraCount} variasi lain</span>` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          const links = buildGameSearchLinks(entry.searchTerm);
+          const safeTermJs = escapeHtml(escapeJsArg(entry.searchTerm));
+          return `
+            <div class="bg-slate-900/70 border border-red-500/30 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded text-[11px] font-bold bg-red-500/20 text-red-300">✕ Belum Ada</span>
+                  <span class="text-sm font-semibold text-slate-100">${escapeHtml(entry.searchTerm)}</span>
+                </div>
+                ${entry.raw !== entry.searchTerm ? `<p class="text-[11px] text-slate-400 mt-0.5">Input: "${escapeHtml(entry.raw)}"</p>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <a href="${escapeHtml(links.dlps)}" target="_blank" rel="noopener noreferrer"
+                  class="px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-500/30 text-indigo-200 text-xs font-medium transition">
+                  DLPS ↗
+                </a>
+                <a href="${escapeHtml(links.superpsx)}" target="_blank" rel="noopener noreferrer"
+                  class="px-2.5 py-1 rounded-lg bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/30 text-purple-200 text-xs font-medium transition">
+                  SuperPSX ↗
+                </a>
+                <a href="${escapeHtml(links.ps4id)}" target="_blank" rel="noopener noreferrer"
+                  class="px-2.5 py-1 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-500/30 text-cyan-200 text-xs font-medium transition">
+                  ps4id.cloud ↗
+                </a>
+                <button type="button" onclick="copyTextWithFeedback('${safeTermJs}', this)"
+                  class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs transition">
+                  📋 Copy
+                </button>
+                <button type="button" onclick="quickInputMissingGame('${safeTermJs}')"
+                  class="px-2.5 py-1 rounded-lg bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/30 text-emerald-200 text-xs font-semibold transition">
+                  + Input
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (btnCopyWA) {
+        btnCopyWA.classList.remove('hidden');
+        btnCopyWA.disabled = false;
+      }
+    }
+
+    function clearCustomerList() {
+      const ta = document.getElementById('customerListInput');
+      const summaryDiv = document.getElementById('customerCheckSummary');
+      const resultsDiv = document.getElementById('customerCheckResults');
+      const btnCopyWA = document.getElementById('btnCopyCheckerWA');
+      if (ta) ta.value = '';
+      if (summaryDiv) summaryDiv.classList.add('hidden');
+      if (resultsDiv) resultsDiv.innerHTML = '';
+      if (btnCopyWA) {
+        btnCopyWA.classList.add('hidden');
+        btnCopyWA.disabled = true;
+      }
+      lastCustomerCheckData = null;
+    }
+
+    function copyCustomerSummaryWA(btnEl) {
+      if (!lastCustomerCheckData) return;
+      const { evaluated, foundCount, missingCount, totalFoundGB, priceInfo } = lastCustomerCheckData;
+
+      const readyLines = evaluated
+        .filter(e => e.matched)
+        .map(e => `✅ ${e.matched.nama} (${e.matched.ukuran || '-'})`);
+      const missingLines = evaluated
+        .filter(e => !e.matched)
+        .map(e => `⏳ ${e.searchTerm} (perlu download dulu)`);
+
+      const lines = [
+        `*HASIL CEK LIST GAME PS4 HEN*`,
+        `*Nathan Game Palembang*`,
+        ``
+      ];
+      if (readyLines.length > 0) {
+        lines.push(`*Game Ready (${foundCount}):*`, ...readyLines, ``);
+      }
+      if (missingLines.length > 0) {
+        lines.push(`*Belum Ready (${missingCount}):*`, ...missingLines, ``);
+      }
+      lines.push(
+        `Estimasi Ukuran Ready: *${totalFoundGB.toFixed(1)} GB*`,
+        `Total Order (${evaluated.length} Game): *${formatRupiah(priceInfo.promo)}*`
+      );
+      if (priceInfo.recommendation) {
+        lines.push(`💡 ${priceInfo.recommendation}`);
+      }
+
+      copyTextWithFeedback(lines.join('\n'), btnEl);
+    }
+
+    function quickInputMissingGame(title) {
+      const searchInput = document.getElementById('searchGameInput');
+      const formCard = document.getElementById('formCard');
+      if (searchInput) {
+        searchInput.value = title;
+      }
+      if (formCard) {
+        formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      fetchGameInfo();
     }
   </script>
 </body>
